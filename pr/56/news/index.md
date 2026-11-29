@@ -28,16 +28,27 @@
   no longer bound `mu`. It is the location of the normal variable before
   the transform, so it can take any real value.
 - [`dgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/dgompertz.md),
-  [`qgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/qgompertz.md),
+  [`qgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/qgompertz.md)
+  and
+  [`rgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/rgompertz.md)
+  (`mu`, `beta`),
   [`dsoftplusnormal()`](https://sims1253.github.io/bayesfam/pr/56/reference/dsoftplusnormal.md)
   and
   [`rsoftplusnormal()`](https://sims1253.github.io/bayesfam/pr/56/reference/rsoftplusnormal.md)
-  now reject a vector argument when any element of it is invalid, not
-  only when all elements are; so do
-  [`dlomax()`](https://sims1253.github.io/bayesfam/pr/56/reference/dlomax.md)
-  and
+  (`sigma`),
+  [`dlomax()`](https://sims1253.github.io/bayesfam/pr/56/reference/dlomax.md),
   [`qlomax()`](https://sims1253.github.io/bayesfam/pr/56/reference/qlomax.md)
-  for `alpha`.
+  and
+  [`rlomax()`](https://sims1253.github.io/bayesfam/pr/56/reference/rlomax.md)
+  (`mu`, `alpha`), and
+  [`dfrechet_median()`](https://sims1253.github.io/bayesfam/pr/56/reference/dfrechet_median.md)
+  and
+  [`rfrechet_median()`](https://sims1253.github.io/bayesfam/pr/56/reference/rfrechet_median.md)
+  (`mu`, `nu`) checked these parameters with a scalar test that let any
+  vector longer than one through, even one whose every element broke the
+  bound (the Frechet functions then failed inside brms, with a message
+  about its `scale` or `shape`). They now reject a vector when any
+  element breaks it, with their own message.
 - [`dgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/dgompertz.md),
   [`qgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/qgompertz.md),
   [`rgompertz()`](https://sims1253.github.io/bayesfam/pr/56/reference/rgompertz.md)
@@ -77,10 +88,10 @@
   and
   [`softplusnormal()`](https://sims1253.github.io/bayesfam/pr/56/reference/softplusnormal.md).
   The generalized gamma mean is `Inf` where it does not exist, for
-  `Q * sigma <= -1`, and stays accurate as `Q` approaches 0, down to the
-  smallest normal double; for subnormal `Q` it overflows to `Inf`. The
-  Gompertz mean stays finite where `expm1(mu * beta)` overflows, as long
-  as the product `mu * beta` is itself finite.
+  `Q * sigma <= -1`, and stays accurate as `Q` approaches 0; where
+  `sigma / Q` overflows for very small `Q`, the result is not reliable.
+  The Gompertz mean stays finite where `expm1(mu * beta)` overflows, as
+  long as the product `mu * beta` is itself finite.
 - [`unit_lindley()`](https://sims1253.github.io/bayesfam/pr/56/reference/unit_lindley.md),
   [`generalized_gamma()`](https://sims1253.github.io/bayesfam/pr/56/reference/generalized_gamma.md),
   [`simplex()`](https://sims1253.github.io/bayesfam/pr/56/reference/simplex.md),
