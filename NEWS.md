@@ -43,8 +43,8 @@
 * `posterior_epred` is now implemented for `gompertz()`,
   `generalized_gamma()`, `cauchitnormal()`, `cloglognormal()` and
   `softplusnormal()`. The generalized gamma mean is `Inf` where it does not
-  exist, for `Q * sigma <= -1`, and stays accurate as `Q` approaches 0,
-  except where `sigma / Q` overflows for very small `Q`, which gives `Inf`. The
+  exist, for `Q * sigma <= -1`, and stays accurate as `Q` approaches 0; where
+  `sigma / Q` overflows for very small `Q`, the result is not reliable. The
   Gompertz mean stays finite where `expm1(mu * beta)` overflows, as long as
   the product `mu * beta` is itself finite.
 * `unit_lindley()`, `generalized_gamma()`, `simplex()`,

@@ -206,9 +206,8 @@ logsumexp <- function(x) {
 #' with step `h`, or the `dual` nodes of the family. Every node, the two end
 #' nodes included, gets its full weight (`h * dnorm(t)`, or the `dual`
 #' weight); unlike the trapezoid rule, the end nodes are not halved. Mass
-#' beyond the grid ends is dropped. The end weights are small (`h * dnorm(9)`
-#' is about 3e-19; the `dual` weights end near 1e-18 for cloglog-normal and
-#' 1e-16 for softplus-normal), but the integrand there is in general not 0.
+#' beyond the grid ends is dropped. The end weights are small, but the
+#' integrand there is in general not 0.
 #'
 #' For sigma <= 1 it integrates inv_link(mu + sigma * t) over t ~ N(0, 1) with
 #' step 0.25. A larger sigma makes that integrand steep, so then it uses
