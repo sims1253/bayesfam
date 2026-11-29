@@ -20,10 +20,10 @@ dfrechet_median <- function(x, mu, nu, log = FALSE) {
   if (isTRUE(any(x <= 0))) {
     stop("frechet is only defined for x > 0")
   }
-  if (isTRUE(nu <= 0)) {
+  if (isTRUE(any(nu <= 0))) {
     stop("frechet is only defined for nu > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("frechet is only defined for mu > 0")
   }
   return(brms::dfrechet(
@@ -48,10 +48,10 @@ dfrechet_median <- function(x, mu, nu, log = FALSE) {
 #' @examples hist(rfrechet_median(100, mu = 1, nu = 2))
 rfrechet_median <- function(n, mu = 1, nu = 2) {
   # check the arguments
-  if (isTRUE(nu <= 0)) {
+  if (isTRUE(any(nu <= 0))) {
     stop("frechet is only defined for nu > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("frechet is only defined for mu > 0")
   }
   return(brms::rfrechet(n = n, scale = mu * log(2)^(1 / nu), shape = nu))

@@ -14,11 +14,14 @@
 * `cauchitnormal()`, `cloglognormal()`, `logitnormal()` and
   `softplusnormal()` no longer bound `mu`. It is the location of the normal
   variable before the transform, so it can take any real value.
-* `dgompertz()`, `qgompertz()`, `dsoftplusnormal()` and `rsoftplusnormal()`,
-  `dlomax()` and `qlomax()` for `alpha`, and `dlomax()`, `qlomax()` and
-  `rlomax()` for `mu` checked their parameters with a scalar test that let
-  any vector longer than one through, even one whose every element broke the
-  bound. They now reject a vector when any element breaks it.
+* `dgompertz()`, `qgompertz()` and `rgompertz()` (`mu`, `beta`),
+  `dsoftplusnormal()` and `rsoftplusnormal()` (`sigma`), `dlomax()`,
+  `qlomax()` and `rlomax()` (`mu`, `alpha`), and `dfrechet_median()` and
+  `rfrechet_median()` (`mu`, `nu`) checked these parameters with a scalar
+  test that let any vector longer than one through, even one whose every
+  element broke the bound (the Frechet functions then failed inside brms,
+  with a message about its `scale` or `shape`). They now reject a vector
+  when any element breaks it, with their own message.
 * `dgompertz()`, `qgompertz()`, `rgompertz()` and the Gompertz Stan code use
   `expm1()`, so they stay accurate when `mu * beta` is small; before,
   `qgompertz(0.5, 1, 1e-16)` gave 0 instead of the median 1.

@@ -32,3 +32,17 @@ test_that("dfrechet_median returns the log density with log = TRUE", {
     log(dfrechet_median(x, mu = 2, nu = 3))
   )
 })
+
+test_that("dfrechet_median rejects a vector mu or nu with any element at or below 0", {
+  expect_error(dfrechet_median(1, c(-1, 2), 2), "mu > 0")
+  expect_error(dfrechet_median(1, c(-1, -2), 2), "mu > 0")
+  expect_error(dfrechet_median(1, 1, c(-1, 2)), "nu > 0")
+  expect_error(dfrechet_median(1, 1, c(-1, -2)), "nu > 0")
+})
+
+test_that("rfrechet_median rejects a vector mu or nu with any element at or below 0", {
+  expect_error(rfrechet_median(2, c(-1, 2), 2), "mu > 0")
+  expect_error(rfrechet_median(2, c(-1, -2), 2), "mu > 0")
+  expect_error(rfrechet_median(2, 1, c(-1, 2)), "nu > 0")
+  expect_error(rfrechet_median(2, 1, c(-1, -2)), "nu > 0")
+})

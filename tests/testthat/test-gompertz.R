@@ -156,3 +156,10 @@ test_that("gompertz_mean stays finite where expm1(mu * beta) overflows", {
   # absolute when the target is near 0 and would accept 0
   expect_equal(gompertz_mean(1e-16, 1) / (1e-16 / log(2)), 1, tolerance = 1e-14)
 })
+
+test_that("rgompertz rejects a vector mu or beta with any element at or below 0", {
+  expect_error(rgompertz(2, c(-1, 2), 1), "mu > 0")
+  expect_error(rgompertz(2, c(-1, -2), 1), "mu > 0")
+  expect_error(rgompertz(2, 1, c(-1, 2)), "beta > 0")
+  expect_error(rgompertz(2, 1, c(-1, -2)), "beta > 0")
+})
