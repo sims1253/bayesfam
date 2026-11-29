@@ -20,7 +20,7 @@ dlomax <- function(x, mu, alpha, log = FALSE) {
   if (isTRUE(any(alpha <= 1))) {
     stop("The Lomax PDF is defined only for alpha > 1")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("The Lomax PDF is defined only for mu > 0")
   }
   lpdf <- log(alpha) +
@@ -54,7 +54,7 @@ qlomax <- function(p, mu, alpha) {
   if (isTRUE(any(alpha <= 1))) {
     stop("The Lomax quantile function is defined only for alpha > 1")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("The Lomax quantile function is defined only for mu > 0")
   }
 
@@ -74,7 +74,7 @@ qlomax <- function(p, mu, alpha) {
 #' @examples hist(log(rlomax(1000, mu = 1, alpha = 2)))
 rlomax <- function(n, mu = 1, alpha = 10) {
   # check arguments
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("The Lomax RNG is only defined for mu > 0")
   }
   if (isTRUE(any(alpha <= 1))) {
