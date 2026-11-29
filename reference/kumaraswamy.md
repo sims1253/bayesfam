@@ -33,6 +33,7 @@ fit <- brms::brm(
   refresh = 0
 )
 #> Compiling Stan program...
-#> Start sampling
+#> Error in .fun(model_code = .x1): Boost not found; call install.packages('BH')
 plot(fit)
+#> Error: object 'fit' not found
 ```

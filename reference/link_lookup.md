@@ -45,6 +45,6 @@ link_lookup("identiy", "logitnormal", FALSE)
 #>     }
 #>     return(qlogis(x))
 #> }
-#> <bytecode: 0x562ba73fba98>
+#> <bytecode: 0x584f33727418>
 #> <environment: namespace:bayesfam>
 ```
