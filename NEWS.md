@@ -14,10 +14,11 @@
 * `cauchitnormal()`, `cloglognormal()`, `logitnormal()` and
   `softplusnormal()` no longer bound `mu`. It is the location of the normal
   variable before the transform, so it can take any real value.
-* `dgompertz()`, `qgompertz()`, `dsoftplusnormal()` and `rsoftplusnormal()`
-  now reject a vector argument when any element of it is invalid, not only
-  when all elements are; so do `dlomax()` and `qlomax()` for `alpha`, and
-  `dlomax()`, `qlomax()` and `rlomax()` for `mu`.
+* `dgompertz()`, `qgompertz()`, `dsoftplusnormal()` and `rsoftplusnormal()`,
+  `dlomax()` and `qlomax()` for `alpha`, and `dlomax()`, `qlomax()` and
+  `rlomax()` for `mu` checked their parameters with a scalar test that let
+  any vector longer than one through, even one whose every element broke the
+  bound. They now reject a vector when any element breaks it.
 * `dgompertz()`, `qgompertz()`, `rgompertz()` and the Gompertz Stan code use
   `expm1()`, so they stay accurate when `mu * beta` is small; before,
   `qgompertz(0.5, 1, 1e-16)` gave 0 instead of the median 1.
@@ -39,8 +40,8 @@
 * `posterior_epred` is now implemented for `gompertz()`,
   `generalized_gamma()`, `cauchitnormal()`, `cloglognormal()` and
   `softplusnormal()`. The generalized gamma mean is `Inf` where it does not
-  exist, for `Q * sigma <= -1`, and stays accurate as `Q` approaches 0, down
-  to the smallest normal double; for subnormal `Q` it overflows to `Inf`. The
+  exist, for `Q * sigma <= -1`, and stays accurate as `Q` approaches 0,
+  except where `sigma / Q` overflows for very small `Q`, which gives `Inf`. The
   Gompertz mean stays finite where `expm1(mu * beta)` overflows, as long as
   the product `mu * beta` is itself finite.
 * `unit_lindley()`, `generalized_gamma()`, `simplex()`,
