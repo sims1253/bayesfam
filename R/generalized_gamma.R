@@ -92,6 +92,15 @@ dgeneralized_gamma <- function(x, mu = 0, sigma = 1, Q, log = FALSE) {
 #' @export
 #' @rdname generalized_gamma
 rgeneralized_gamma <- function(n, mu = 0, sigma = 1, Q) {
+  if (isTRUE(any(sigma <= 0))) {
+    stop(
+      "The generalized gamma distribution is only defined for positive values
+         of sigma!"
+    )
+  }
+  if (n == 0L) {
+    return(numeric(0))
+  }
   if (length(mu) == 1) {
     mu <- rep(mu, n)
   }
@@ -101,21 +110,16 @@ rgeneralized_gamma <- function(n, mu = 0, sigma = 1, Q) {
   if (length(Q) == 1) {
     Q <- rep(Q, n)
   }
-  if (isTRUE(any(sigma <= 0))) {
-    stop(
-      "The generalized gamma distribution is only defined for positive values
-         of sigma!"
-    )
-  }
 
   q0 <- Q == 0
   out <- rep(NA_real_, n)
-  q0_idx <- which(q0)
+  ok_par <- !is.na(mu) & !is.na(sigma)
+  q0_idx <- which(q0 & ok_par)
   if (length(q0_idx) > 0L) {
     out[q0_idx] <- rlnorm(length(q0_idx), mu[q0_idx], sigma[q0_idx])
   }
 
-  qnz_idx <- which(!q0)
+  qnz_idx <- which(!q0 & ok_par)
   if (length(qnz_idx) > 0L) {
     out[qnz_idx] <- exp(
       mu[qnz_idx] +
@@ -215,18 +219,21 @@ generalized_gamma_mean <- function(mu, sigma, Q) {
   if (any(tiny_k)) {
     ak <- a[tiny_k]
     tk <- t[tiny_k]
+    sig_k <- sigma[tiny_k]
     logQ <- log(abs(Q[tiny_k]))
+    log1p_tk <- ifelse(is.finite(tk), log1p(tk), log(sig_k) + logQ)
     d[tiny_k] <- ifelse(
       ak > 1e-12,
       lgamma(ak) + 2 * (ak - 1) * logQ,
-      -log1p(tk) + 2 * ak * logQ
+      -log1p_tk + 2 * ak * logQ
     )
   }
   # Asymptotic Stirling expansion for k >= 10 (including k = Inf when Q^2
   # underflows) and k * (1 + t) >= 10. Rewriting
   #   sigma^2 * ((log1p(t) - t) / t^2) + a * log1p(t)
-  # as sigma^2 * h(t) with h(t) = ((1 + t) * log1p(t) - t) / t^2 avoids
-  # evaluating a = sigma / Q and stays accurate even when sigma / Q overflows.
+  # as (sigma * h(t)) * sigma with h(t) = ((1 + t) * log1p(t) - t) / t^2
+  # (0 < h(t) < 1 for all t > -1) avoids both a = sigma / Q and premature
+  # overflow of sigma^2.
   series <- is.finite(t) & Q != 0 & t > -1 & !direct & !tiny_k
   if (any(series)) {
     ts <- t[series]
@@ -243,11 +250,12 @@ generalized_gamma_mean <- function(mu, sigma, Q) {
       for (j in 24:0) {
         hs <- hs * tss + (-1)^j / ((j + 1) * (j + 2))
       }
-      term[small] <- sig_s[small]^2 * hs
+      term[small] <- (sig_s[small] * hs) * sig_s[small]
     }
     if (any(mid)) {
       tsm <- ts[mid]
-      term[mid] <- sig_s[mid]^2 * (((1 + tsm) * log1p(tsm) - tsm) / tsm^2)
+      hm <- ((1 + tsm) * log1p(tsm) - tsm) / tsm^2
+      term[mid] <- (sig_s[mid] * hm) * sig_s[mid]
     }
     if (any(large)) {
       tsl <- ts[large]
@@ -262,7 +270,7 @@ generalized_gamma_mean <- function(mu, sigma, Q) {
       stirling(ks * (1 + ts)) - stirling(ks)
   }
   out <- exp(mu + d)
-  out[which(Q != 0 & t <= -1)] <- Inf
+  out[which(!is.na(mu) & mu > -Inf & Q != 0 & t <= -1)] <- Inf
   return(out)
 }
 

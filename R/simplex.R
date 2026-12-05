@@ -123,6 +123,9 @@ rsimplex <-
       stop("The simplex distribution is only defined for sigma > 0.")
     }
 
+    if (n == 0L) {
+      return(numeric(0))
+    }
     if (length(mu) == 1) {
       mu <- rep(mu, n)
     }
@@ -132,7 +135,7 @@ rsimplex <-
     epsilon <- mu / (1 - mu)
     Tau <- sigma^2 * ((1 - mu)^2)
     yy <- rep(NA_real_, n)
-    for (i in 1:n) {
+    for (i in seq_len(n)) {
       if (is.na(mu[i]) || is.na(sigma[i])) {
         next
       }
