@@ -65,11 +65,16 @@
   cancellation; for small shapes or large `sigma`, draws landed at or
   below the shift, or at 0.
 - [`inv_cloglog()`](https://sims1253.github.io/bayesfam/pr/56/reference/inv_cloglog.md)
-  uses [`expm1()`](https://rdrr.io/r/base/Log.html), so it no longer
-  rounds to 0 below `x` of about -37.
+  uses [`expm1()`](https://rdrr.io/r/base/Log.html), so results stay
+  nonzero down to `x` of about -745, not about -37.
 - [`lomax()`](https://sims1253.github.io/bayesfam/pr/56/reference/lomax.md)
   includes brms’ `logm1` Stan functions only when `link` or `link_alpha`
-  is `"logm1"`.
+  is `"logm1"`, and `bayesfam` now requires `brms (>= 2.22.0)` so
+  multivariate models combining
+  [`lomax()`](https://sims1253.github.io/bayesfam/pr/56/reference/lomax.md)
+  with built-in `logm1` families such as
+  [`student()`](https://paulbuerkner.com/brms/reference/brmsfamily.html)
+  deduplicate the Stan include cleanly.
 - [`cloglog()`](https://sims1253.github.io/bayesfam/pr/56/reference/cloglog.md)
   and
   [`cauchit()`](https://sims1253.github.io/bayesfam/pr/56/reference/cauchit.md)

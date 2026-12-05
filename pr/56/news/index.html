@@ -54,9 +54,9 @@
 <li>
 <code><a href="../reference/rshifted_inv_gaussian.html">rshifted_inv_gaussian()</a></code>, <code><a href="../reference/rsimplex.html">rsimplex()</a></code> and their Stan RNGs compute the smaller inverse Gaussian root without cancellation; for small shapes or large <code>sigma</code>, draws landed at or below the shift, or at 0.</li>
 <li>
-<code><a href="../reference/inv_cloglog.html">inv_cloglog()</a></code> uses <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">expm1()</a></code>, so it no longer rounds to 0 below <code>x</code> of about -37.</li>
+<code><a href="../reference/inv_cloglog.html">inv_cloglog()</a></code> uses <code><a href="https://rdrr.io/r/base/Log.html" class="external-link">expm1()</a></code>, so results stay nonzero down to <code>x</code> of about -745, not about -37.</li>
 <li>
-<code><a href="../reference/lomax.html">lomax()</a></code> includes brms’ <code>logm1</code> Stan functions only when <code>link</code> or <code>link_alpha</code> is <code>"logm1"</code>.</li>
+<code><a href="../reference/lomax.html">lomax()</a></code> includes brms’ <code>logm1</code> Stan functions only when <code>link</code> or <code>link_alpha</code> is <code>"logm1"</code>, and <code>bayesfam</code> now requires <code>brms (&gt;= 2.22.0)</code> so multivariate models combining <code><a href="../reference/lomax.html">lomax()</a></code> with built-in <code>logm1</code> families such as <code><a href="https://paulbuerkner.com/brms/reference/brmsfamily.html" class="external-link">student()</a></code> deduplicate the Stan include cleanly.</li>
 <li>
 <code><a href="../reference/cloglog.html">cloglog()</a></code> and <code><a href="../reference/cauchit.html">cauchit()</a></code> give their own name in their error messages; before, both said “logit link”.</li>
 <li>The unit Lindley <code>posterior_predict</code> reads <code>mu</code> through <code><a href="https://paulbuerkner.com/brms/reference/get_dpar.html" class="external-link">brms::get_dpar()</a></code>.</li>
