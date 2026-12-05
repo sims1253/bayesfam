@@ -63,10 +63,10 @@ qbetaprime <- function(p, mu, phi) {
   if (isTRUE(any(p < 0 | p > 1))) {
     stop("p has to be in an interval of [0, 1]")
   }
-  if (isTRUE(phi <= 0)) {
+  if (isTRUE(any(phi <= 0))) {
     stop("beta prime is only defined for phi > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("beta prime is only defined for mu > 0")
   }
 
@@ -90,10 +90,10 @@ qbetaprime <- function(p, mu, phi) {
 #' @examples hist(rbetaprime(100, mu = 1, phi = 2))
 rbetaprime <- function(n, mu = 1, phi = 1) {
   # check the arguments
-  if (isTRUE(phi <= 0)) {
+  if (isTRUE(any(phi <= 0))) {
     stop("beta prime is only defined for phi > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("beta prime is only defined for mu > 0")
   }
   return(qbetaprime(runif(n, min = 0, max = 1), mu, phi))

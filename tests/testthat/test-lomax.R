@@ -185,3 +185,8 @@ test_that("dlomax, qlomax and rlomax reject a vector mu with any element at or b
   expect_error(qlomax(0.5, c(-1, 2), 3), "mu > 0")
   expect_error(rlomax(2, c(-1, 2), 3), "mu > 0")
 })
+
+test_that("qlomax rejects probabilities greater than 1", {
+  expect_error(qlomax(1.1, 1, 2), "\\[0, 1\\]")
+  expect_error(qlomax(c(0.5, 1.1), 1, 2), "\\[0, 1\\]")
+})

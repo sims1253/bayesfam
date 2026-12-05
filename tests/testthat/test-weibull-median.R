@@ -22,3 +22,14 @@ test_that("rng_lookup('weibull') matches brms's mean parameterization", {
   draws <- rng_lookup("weibull")(1e5, mu = 2, shape = 1.5)
   expect_eps(mean(draws), 2, eps = 0.02, relative = TRUE)
 })
+
+test_that("dweibull_median and rweibull_median reject a vector mu or k with any element at or below 0", {
+  expect_error(dweibull_median(1, c(-1, 2), 2), "mu > 0")
+  expect_error(dweibull_median(1, c(-1, -2), 2), "mu > 0")
+  expect_error(dweibull_median(1, 1, c(-1, 2)), "k > 0")
+  expect_error(dweibull_median(1, 1, c(-1, -2)), "k > 0")
+  expect_error(rweibull_median(2, c(-1, 2), 2), "mu > 0")
+  expect_error(rweibull_median(2, c(-1, -2), 2), "mu > 0")
+  expect_error(rweibull_median(2, 1, c(-1, 2)), "k > 0")
+  expect_error(rweibull_median(2, 1, c(-1, -2)), "k > 0")
+})

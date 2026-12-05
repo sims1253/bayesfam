@@ -48,8 +48,8 @@ dlomax <- function(x, mu, alpha, log = FALSE) {
 #' plot(x, qlomax(x, mu = 1, alpha = 2), type = "l")
 qlomax <- function(p, mu, alpha) {
   # check arguments
-  if (isTRUE(any(p < 0))) {
-    stop("The Lomax quantile function is defined only on the positive scale")
+  if (isTRUE(any(p < 0 | p > 1))) {
+    stop("The Lomax quantile function is defined only for p in [0, 1]")
   }
   if (isTRUE(any(alpha <= 1))) {
     stop("The Lomax quantile function is defined only for alpha > 1")

@@ -132,3 +132,75 @@ test_that("the generalized gamma mean is Inf exactly where Q * sigma <= -1", {
   expect_identical(generalized_gamma_mean(0, 1 / 0.7, -0.7), Inf)
   expect_true(is.finite(generalized_gamma_mean(0, 1.4285, -0.7)))
 })
+
+test_that("the generalized gamma mean stays accurate when sigma / Q or Q^2 overflows", {
+  expect_equal(generalized_gamma_mean(0, 1, 1e-310), exp(0.5))
+  expect_equal(generalized_gamma_mean(0, 1, -1e-310), exp(0.5))
+  expect_equal(
+    generalized_gamma_mean(0, 1, c(-1e-310, 1e-310, 0)),
+    rep(exp(0.5), 3)
+  )
+  # sigma / Q overflows while Q * sigma = -0.5 is far from 0 (true log mean ~ 6.37e306)
+  expect_identical(generalized_gamma_mean(-5.5e307, 1e154, -5e-155), Inf)
+  # sigma^2 overflows while sigma^2 / 2 (at Q = 0) or sigma^2 * h(t) is finite
+  expect_equal(generalized_gamma_mean(-(2^1023), 2^512, 0), 1)
+  expect_identical(generalized_gamma_mean(-1.7e308, 2e154, 5e-155), 0)
+  # Infinite inputs do not turn into NaN during recycling before Q * sigma <= -1
+  expect_identical(
+    generalized_gamma_mean(0, c(1, 1, Inf), c(-2, -Inf, -2)),
+    c(Inf, Inf, Inf)
+  )
+  # Large finite Q where Q^2 (and possibly sigma * Q) overflows (k == 0)
+  expect_equal(log(generalized_gamma_mean(0, 1, 1e155)), log(1e-155), tolerance = 1e-12)
+  expect_equal(generalized_gamma_mean(log(1e308), 2, 1e308), 0.5, tolerance = 1e-12)
+  expect_equal(generalized_gamma_mean(0, 1e155, 1e155), 1, tolerance = 1e-12)
+  expect_equal(generalized_gamma_mean(0, 0.5e-155, -1e155), 2, tolerance = 1e-12)
+  # NA/NaN entries propagate cleanly without subscript errors or Inf overwrite
+  res_na <- generalized_gamma_mean(0, 1, c(NA_real_, 0, -2))
+  expect_true(is.na(res_na[1]))
+  expect_equal(res_na[2], exp(0.5))
+  expect_identical(res_na[3], Inf)
+  res_mu_na <- generalized_gamma_mean(c(NA_real_, NaN), 1, -2)
+  expect_true(is.na(res_mu_na[1]) && !is.nan(res_mu_na[1]))
+  expect_true(is.nan(res_mu_na[2]))
+})
+
+test_that("dgeneralized_gamma and rgeneralized_gamma handle NA and n = 0 cleanly", {
+  d <- dgeneralized_gamma(1, Q = c(0, NA_real_))
+  expect_equal(d[1], dlnorm(1, 0, 1))
+  expect_true(is.na(d[2]))
+
+  expect_no_warning({
+    r1 <- rgeneralized_gamma(2, sigma = c(1, NA_real_), Q = 0)
+  })
+  expect_length(r1, 2)
+  expect_true(is.finite(r1[1]))
+  expect_true(is.na(r1[2]))
+
+  expect_no_warning({
+    r2 <- rgeneralized_gamma(2, sigma = 1, Q = c(0, NA_real_))
+  })
+  expect_length(r2, 2)
+  expect_true(is.finite(r2[1]))
+  expect_true(is.na(r2[2]))
+
+  expect_identical(rgeneralized_gamma(0, Q = c(0, 1)), numeric(0))
+
+  # Short Q and differently shaped matrix mu/sigma do not recycle or fail
+  expect_no_warning({
+    r3 <- rgeneralized_gamma(4, Q = c(0, 1))
+  })
+  expect_length(r3, 4)
+  expect_true(all(is.finite(r3[1:2])) && all(is.na(r3[3:4])))
+
+  expect_no_warning({
+    r4 <- rgeneralized_gamma(
+      2,
+      mu = matrix(0, 2, 1),
+      sigma = matrix(1, 1, 2),
+      Q = c(0, 1)
+    )
+  })
+  expect_length(r4, 2)
+  expect_true(all(is.finite(r4)))
+})

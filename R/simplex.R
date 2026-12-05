@@ -116,13 +116,16 @@ rsimplex <-
   function(n, mu = 0.5, sigma = 1) {
     ## generating random number from simplex dist'n
     ## by transformation from inverse-gaussian mixture dist'n
-    if (any(mu <= 0 | mu >= 1)) {
+    if (isTRUE(any(mu <= 0 | mu >= 1))) {
       stop("The mean must be in (0,1).")
     }
-    if (any(sigma <= 0)) {
+    if (isTRUE(any(sigma <= 0))) {
       stop("The simplex distribution is only defined for sigma > 0.")
     }
 
+    if (n == 0L) {
+      return(numeric(0))
+    }
     if (length(mu) == 1) {
       mu <- rep(mu, n)
     }
@@ -131,8 +134,11 @@ rsimplex <-
     }
     epsilon <- mu / (1 - mu)
     Tau <- sigma^2 * ((1 - mu)^2)
-    yy <- rep(0, n)
-    for (i in 1:n) {
+    yy <- rep(NA_real_, n)
+    for (i in seq_len(n)) {
+      if (is.na(mu[i]) || is.na(sigma[i])) {
+        next
+      }
       x <- rMIG(epsilon[i], Tau[i], mu[i])
       yy[i] <- x / (1 + x)
     }

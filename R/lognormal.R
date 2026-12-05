@@ -15,7 +15,7 @@ dlognormal <- function(x, mu, sigma, log = FALSE) {
   if (isTRUE(any(x <= 0))) {
     stop("lognormal is only defined for x > 0")
   }
-  if (isTRUE(sigma <= 0)) {
+  if (isTRUE(any(sigma <= 0))) {
     stop("lognormal is only defined for sigma > 0")
   }
   # Maybe overkill?
@@ -59,7 +59,7 @@ dlognormal <- function(x, mu, sigma, log = FALSE) {
 #' @examples hist(rlognormal(100, 1, 0.5))
 rlognormal <- function(n, mu = 0, sigma = 1) {
   # check the arguments
-  if (isTRUE(sigma <= 0)) {
+  if (isTRUE(any(sigma <= 0))) {
     stop("lognormal is only defined for sigma > 0")
   }
   # Maybe overkill?
