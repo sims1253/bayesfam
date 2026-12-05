@@ -270,9 +270,8 @@ generalized_gamma_mean <- function(mu, sigma, Q) {
     d[series] <- term - 0.5 * log1p(ts) +
       stirling(ks * (1 + ts)) - stirling(ks)
   }
-  out <- exp(mu + d)
-  out[which(!is.na(mu) & mu > -Inf & Q != 0 & t <= -1)] <- Inf
-  return(out)
+  d[which(Q != 0 & t <= -1)] <- Inf
+  return(exp(mu + d))
 }
 
 #' posterior_epred for the generalized gamma distribution
