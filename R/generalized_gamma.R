@@ -113,13 +113,14 @@ rgeneralized_gamma <- function(n, mu = 0, sigma = 1, Q) {
 
   q0 <- Q == 0
   out <- rep(NA_real_, n)
-  ok_par <- !is.na(mu) & !is.na(sigma)
-  q0_idx <- which(q0 & ok_par)
+  q0_idx <- which(q0)
+  q0_idx <- q0_idx[!is.na(mu[q0_idx]) & !is.na(sigma[q0_idx])]
   if (length(q0_idx) > 0L) {
     out[q0_idx] <- rlnorm(length(q0_idx), mu[q0_idx], sigma[q0_idx])
   }
 
-  qnz_idx <- which(!q0 & ok_par)
+  qnz_idx <- which(!q0)
+  qnz_idx <- qnz_idx[!is.na(mu[qnz_idx]) & !is.na(sigma[qnz_idx])]
   if (length(qnz_idx) > 0L) {
     out[qnz_idx] <- exp(
       mu[qnz_idx] +
@@ -205,8 +206,8 @@ generalized_gamma_mean <- function(mu, sigma, Q) {
   d[] <- NA_real_
   q0 <- which(Q == 0)
   if (length(q0) > 0L) {
-    # lognormal limit at Q = 0
-    d[q0] <- sigma[q0]^2 / 2
+    # lognormal limit at Q = 0 without premature overflow of sigma^2
+    d[q0] <- (sigma[q0] * 0.5) * sigma[q0]
   }
   direct <- is.finite(k) & k > 0 & is.finite(a) & Q != 0 & t > -1 &
     (k < 10 | k + a < 10)

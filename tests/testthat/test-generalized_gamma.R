@@ -142,7 +142,8 @@ test_that("the generalized gamma mean stays accurate when sigma / Q or Q^2 overf
   )
   # sigma / Q overflows while Q * sigma = -0.5 is far from 0 (true log mean ~ 6.37e306)
   expect_identical(generalized_gamma_mean(-5.5e307, 1e154, -5e-155), Inf)
-  # sigma^2 overflows while sigma^2 * h(t) is finite (true log mean ~ -1.55e307)
+  # sigma^2 overflows while sigma^2 / 2 (at Q = 0) or sigma^2 * h(t) is finite
+  expect_equal(generalized_gamma_mean(-(2^1023), 2^512, 0), 1)
   expect_identical(generalized_gamma_mean(-1.7e308, 2e154, 5e-155), 0)
   # Infinite inputs do not turn into NaN during recycling before Q * sigma <= -1
   expect_identical(
@@ -184,4 +185,22 @@ test_that("dgeneralized_gamma and rgeneralized_gamma handle NA and n = 0 cleanly
   expect_true(is.na(r2[2]))
 
   expect_identical(rgeneralized_gamma(0, Q = c(0, 1)), numeric(0))
+
+  # Short Q and differently shaped matrix mu/sigma do not recycle or fail
+  expect_no_warning({
+    r3 <- rgeneralized_gamma(4, Q = c(0, 1))
+  })
+  expect_length(r3, 4)
+  expect_true(all(is.finite(r3[1:2])) && all(is.na(r3[3:4])))
+
+  expect_no_warning({
+    r4 <- rgeneralized_gamma(
+      2,
+      mu = matrix(0, 2, 1),
+      sigma = matrix(1, 1, 2),
+      Q = c(0, 1)
+    )
+  })
+  expect_length(r4, 2)
+  expect_true(all(is.finite(r4)))
 })
