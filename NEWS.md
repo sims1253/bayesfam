@@ -22,6 +22,15 @@
   element broke the bound (the Frechet functions then failed inside brms,
   with a message about its `scale` or `shape`). They now reject a vector
   when any element breaks it, with their own message.
+* `qbetaprime()` and `rbetaprime()` (`mu`, `phi`), `dgamma_mean()` and
+  `rgamma_mean()` (`mu`, `a`), `dlognormal()` and `rlognormal()` (`sigma`),
+  and `dweibull_median()` and `rweibull_median()` (`mu`, `k`) now reject a
+  vector argument when any element breaks the parameter bound, instead of
+  letting vectors of length greater than one through.
+* `posterior_epred` for `generalized_gamma()` now falls back to the
+  lognormal mean when `sigma / Q` overflows for very small `Q` (with
+  `Q * sigma > -1`), instead of returning `Inf` or failing with a subscript
+  assignment error.
 * `dgompertz()`, `qgompertz()`, `rgompertz()` and the Gompertz Stan code use
   `expm1()`, so they stay accurate when `mu * beta` is small; before,
   `qgompertz(0.5, 1, 1e-16)` gave 0 instead of the median 1.
@@ -45,8 +54,7 @@
 * `posterior_epred` is now implemented for `gompertz()`,
   `generalized_gamma()`, `cauchitnormal()`, `cloglognormal()` and
   `softplusnormal()`. The generalized gamma mean is `Inf` where it does not
-  exist, for `Q * sigma <= -1`, and stays accurate as `Q` approaches 0; where
-  `sigma / Q` overflows for very small `Q`, the result is not reliable. The
+  exist, for `Q * sigma <= -1`, and stays accurate as `Q` approaches 0. The
   Gompertz mean stays finite where `expm1(mu * beta)` overflows, as long as
   the product `mu * beta` is itself finite.
 * `unit_lindley()`, `generalized_gamma()`, `simplex()`,
