@@ -33,7 +33,7 @@ rng_lookup("gamma")
 #>     }
 #>     return(rgamma(n = n, shape = a, rate = a/mu))
 #> }
-#> <bytecode: 0x61b48211e3b0>
+#> <bytecode: 0x5eee10c025f8>
 #> <environment: namespace:bayesfam>
 do.call(rng_lookup("gaussian"), list(n = 100, mean = 0, sd = 1))
 #>   [1]  0.54480012  2.06892353 -0.21529212  0.23061429  0.77038926 -0.66791575
