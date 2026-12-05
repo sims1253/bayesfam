@@ -20,10 +20,10 @@ dgamma_mean <- function(x, mu, a, log = FALSE) {
   if (isTRUE(any(x <= 0))) {
     stop("gamma is only defined for x > 0")
   }
-  if (isTRUE(a <= 0)) {
+  if (isTRUE(any(a <= 0))) {
     stop("gamma is only defined for a > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("gamma is only defined for mu > 0")
   }
   return(dgamma(x = x, shape = a, rate = a / mu, log = log))
@@ -42,10 +42,10 @@ dgamma_mean <- function(x, mu, a, log = FALSE) {
 #' @examples hist(log(rgamma_mean(10000, mu = 2, a = 1)))
 rgamma_mean <- function(n, mu = 1, a = 1) {
   # check the arguments
-  if (isTRUE(a <= 0)) {
+  if (isTRUE(any(a <= 0))) {
     stop("gamma is only defined for a > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("gamma is only defined for mu > 0")
   }
   return(rgamma(n = n, shape = a, rate = a / mu))
