@@ -61,15 +61,15 @@ Unknown identifiers raise an error.</p></dd>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="fu">rng_lookup</span><span class="op">(</span><span class="st">"gamma"</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> function (n, mu = 1, a = 1) </span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> {</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     if (isTRUE(a &lt;= 0)) {</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     if (isTRUE(any(a &lt;= 0))) {</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         stop("gamma is only defined for a &gt; 0")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     }</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>     if (isTRUE(mu &lt;= 0)) {</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     if (isTRUE(any(mu &lt;= 0))) {</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>         stop("gamma is only defined for mu &gt; 0")</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     }</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>     return(rgamma(n = n, shape = a, rate = a/mu))</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> }</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;bytecode: 0x5dcf58baef40&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> &lt;bytecode: 0x5c524423eeb0&gt;</span>
 <span class="r-out co"><span class="r-pr">#&gt;</span> &lt;environment: namespace:bayesfam&gt;</span>
 <span class="r-in"><span><span class="fu"><a href="https://rdrr.io/r/base/do.call.html" class="external-link">do.call</a></span><span class="op">(</span><span class="fu">rng_lookup</span><span class="op">(</span><span class="st">"gaussian"</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>n <span class="op">=</span> <span class="fl">100</span>, mean <span class="op">=</span> <span class="fl">0</span>, sd <span class="op">=</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span></span></span>
 <span class="r-out co"><span class="r-pr">#&gt;</span>   [1]  0.54480012  2.06892353 -0.21529212  0.23061429  0.77038926 -0.66791575</span>

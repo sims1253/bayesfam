@@ -25,15 +25,15 @@ The RNG function.
 rng_lookup("gamma")
 #> function (n, mu = 1, a = 1) 
 #> {
-#>     if (isTRUE(a <= 0)) {
+#>     if (isTRUE(any(a <= 0))) {
 #>         stop("gamma is only defined for a > 0")
 #>     }
-#>     if (isTRUE(mu <= 0)) {
+#>     if (isTRUE(any(mu <= 0))) {
 #>         stop("gamma is only defined for mu > 0")
 #>     }
 #>     return(rgamma(n = n, shape = a, rate = a/mu))
 #> }
-#> <bytecode: 0x5dcf58baef40>
+#> <bytecode: 0x5c524423eeb0>
 #> <environment: namespace:bayesfam>
 do.call(rng_lookup("gaussian"), list(n = 100, mean = 0, sd = 1))
 #>   [1]  0.54480012  2.06892353 -0.21529212  0.23061429  0.77038926 -0.66791575
