@@ -188,10 +188,10 @@ generalized_gamma_mean <- function(mu, sigma, Q) {
   a <- sigma / Q
   # log(E[Y]) - mu; the lognormal limit at Q = 0
   d <- sigma^2 / 2
-  direct <- Q != 0 & t > -1 & (k < 10 | k + a < 10)
+  direct <- is.finite(k) & is.finite(a) & Q != 0 & t > -1 & (k < 10 | k + a < 10)
   d[direct] <- lgamma(k[direct] + a[direct]) - lgamma(k[direct]) -
     a[direct] * log(k[direct])
-  series <- Q != 0 & t > -1 & !direct
+  series <- is.finite(a) & Q != 0 & t > -1 & !direct
   ts <- t[series]
   g <- (log1p(ts) - ts) / ts^2
   small <- abs(ts) < 0.2

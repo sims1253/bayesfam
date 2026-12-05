@@ -132,3 +132,12 @@ test_that("the generalized gamma mean is Inf exactly where Q * sigma <= -1", {
   expect_identical(generalized_gamma_mean(0, 1 / 0.7, -0.7), Inf)
   expect_true(is.finite(generalized_gamma_mean(0, 1.4285, -0.7)))
 })
+
+test_that("the generalized gamma mean falls back to the lognormal limit when sigma / Q overflows", {
+  expect_equal(generalized_gamma_mean(0, 1, 1e-310), exp(0.5))
+  expect_equal(generalized_gamma_mean(0, 1, -1e-310), exp(0.5))
+  expect_equal(
+    generalized_gamma_mean(0, 1, c(-1e-310, 1e-310, 0)),
+    rep(exp(0.5), 3)
+  )
+})
