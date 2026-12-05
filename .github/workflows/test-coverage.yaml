@@ -27,12 +27,14 @@ jobs:
         with:
           r-version: 'release'
 
+      # RcppEigen 0.5.0.1-1 (Eigen 5.0) breaks rstan 2.32.7 / StanHeaders 2.39
+      # compilation; pin to 0.3.4.0.2 until StanHeaders/rstan supports Eigen 5.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
             any::covr
             any::BH
-            any::RcppEigen
+            RcppEigen@0.3.4.0.2
           needs: coverage
 
       - name: Test coverage
