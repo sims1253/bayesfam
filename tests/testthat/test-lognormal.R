@@ -80,3 +80,10 @@ test_that("lognormal", {
   expect_error(rlognormal("r", mu = 2, sigma = 2)) # non-numeric arguments are disallowed
   expect_error(rlognormal(100, mu = 1, sigma = -1)) # sigma is not allowed to be 0 or smaller
 })
+
+test_that("dlognormal and rlognormal reject a vector sigma with any element at or below 0", {
+  expect_error(dlognormal(1, 0, c(-1, 2)), "sigma > 0")
+  expect_error(dlognormal(1, 0, c(-1, -2)), "sigma > 0")
+  expect_error(rlognormal(2, 0, c(-1, 2)), "sigma > 0")
+  expect_error(rlognormal(2, 0, c(-1, -2)), "sigma > 0")
+})
