@@ -147,6 +147,23 @@ test_that("lomax with a predicted alpha gives valid Stan code", {
   expect_true(rstan::stanc(model_code = scode)$status)
 })
 
+test_that("multivariate student + lomax deduplicates the logm1 Stan include", {
+  skip_if_not_installed("rstan")
+  data <- data.frame(
+    y1 = rnorm(20),
+    y2 = rlomax(20, mu = 2, alpha = 3)
+  )
+  scode <- brms::stancode(
+    brms::bf(y1 ~ 1, family = brms::student()) +
+      brms::bf(y2 ~ 1, family = lomax()) +
+      brms::set_rescor(FALSE),
+    data = data,
+    stanvars = lomax()$stanvars
+  )
+  expect_false(grepl("#include", scode, fixed = TRUE))
+  expect_true(rstan::stanc(model_code = scode)$status)
+})
+
 test_that("lomax includes brms' logm1 chunk only for a logm1 link", {
   includes <- function(fam) {
     scode <- unlist(lapply(fam$stanvars, `[[`, "scode"))

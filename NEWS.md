@@ -30,10 +30,12 @@
 * `rshifted_inv_gaussian()`, `rsimplex()` and their Stan RNGs compute the
   smaller inverse Gaussian root without cancellation; for small shapes or
   large `sigma`, draws landed at or below the shift, or at 0.
-* `inv_cloglog()` uses `expm1()`, so it no longer rounds to 0 below
-  `x` of about -37.
+* `inv_cloglog()` uses `expm1()`, so results stay nonzero down to `x` of
+  about -745, not about -37.
 * `lomax()` includes brms' `logm1` Stan functions only when `link` or
-  `link_alpha` is `"logm1"`.
+  `link_alpha` is `"logm1"`, and `bayesfam` now requires `brms (>= 2.22.0)`
+  so multivariate models combining `lomax()` with built-in `logm1` families
+  such as `student()` deduplicate the Stan include cleanly.
 * `cloglog()` and `cauchit()` give their own name in their error messages;
   before, both said "logit link".
 * The unit Lindley `posterior_predict` reads `mu` through `brms::get_dpar()`.

@@ -169,7 +169,8 @@ lomax <- function(link = "log", link_alpha = "logm1") {
     block = "functions"
   )
   # brms declares expp1, the inverse of the logm1 link, only for its own
-  # families; it merges this include with its own if it has one
+  # families; brms (>= 2.22.0) deduplicates repeated #include lines when
+  # combined with a built-in logm1 family such as student()
   if ("logm1" %in% c(link, link_alpha)) {
     family$stanvars <- brms::stanvar(
       scode = "#include 'fun_logm1.stan'",
