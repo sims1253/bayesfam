@@ -20,10 +20,10 @@ dweibull_median <- function(x, mu, k, log = FALSE) {
   if (isTRUE(any(x <= 0))) {
     stop("weibull is only defined for x > 0")
   }
-  if (isTRUE(k <= 0)) {
+  if (isTRUE(any(k <= 0))) {
     stop("weibull is only defined for k > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("weibull is only defined for mu > 0")
   }
   return(dweibull(x = x, shape = k, scale = mu / log(2)^(1 / k), log))
@@ -42,10 +42,10 @@ dweibull_median <- function(x, mu, k, log = FALSE) {
 #' @examples hist(log(rweibull_median(10000, mu = 2, k = 1)))
 rweibull_median <- function(n, mu = 1, k = 1) {
   # check the arguments
-  if (isTRUE(k <= 0)) {
+  if (isTRUE(any(k <= 0))) {
     stop("weibull is only defined for k > 0")
   }
-  if (isTRUE(mu <= 0)) {
+  if (isTRUE(any(mu <= 0))) {
     stop("weibull is only defined for mu > 0")
   }
   return(rweibull(n = n, shape = k, scale = mu / log(2)^(1 / k)))
