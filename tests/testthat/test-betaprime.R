@@ -108,3 +108,14 @@ test_that("custom-betaprime", {
     aux_name = "phi"
   )
 })
+
+test_that("qbetaprime and rbetaprime reject a vector mu or phi with any element at or below 0", {
+  expect_error(qbetaprime(0.5, c(-1, 2), 2), "mu > 0")
+  expect_error(qbetaprime(0.5, c(-1, -2), 2), "mu > 0")
+  expect_error(qbetaprime(0.5, 1, c(-1, 2)), "phi > 0")
+  expect_error(qbetaprime(0.5, 1, c(-1, -2)), "phi > 0")
+  expect_error(rbetaprime(2, c(-1, 2), 2), "mu > 0")
+  expect_error(rbetaprime(2, c(-1, -2), 2), "mu > 0")
+  expect_error(rbetaprime(2, 1, c(-1, 2)), "phi > 0")
+  expect_error(rbetaprime(2, 1, c(-1, -2)), "phi > 0")
+})
