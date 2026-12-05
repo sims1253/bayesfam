@@ -44,12 +44,14 @@ jobs:
           http-user-agent: ${{ matrix.config.http-user-agent }}
           use-public-rspm: true
 
+      # RcppEigen 0.5.0.1-1 (Eigen 5.0) breaks rstan 2.32.7 / StanHeaders 2.39
+      # compilation; pin to 0.3.4.0.2 until StanHeaders/rstan supports Eigen 5.
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
           extra-packages: |
             any::rcmdcheck
             any::BH
-            any::RcppEigen
+            RcppEigen@0.3.4.0.2
           needs: check
 
       # rstan 2.32.7 on CRAN appends -std=c++1y to every Stan compile on
