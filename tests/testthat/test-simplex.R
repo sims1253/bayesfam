@@ -102,3 +102,11 @@ test_that("rsimplex keeps every draw inside (0, 1) for a large sigma", {
   y <- rsimplex(2e4, mu = 0.5, sigma = 1e4)
   expect_true(all(is.finite(y) & y > 0 & y < 1))
 })
+
+test_that("rsimplex propagates NA parameters instead of failing in bound checks", {
+  set.seed(1)
+  draws <- rsimplex(2, mu = c(0.5, NA_real_), sigma = 1)
+  expect_length(draws, 2)
+  expect_true(is.finite(draws[1]) && draws[1] > 0 && draws[1] < 1)
+  expect_true(is.na(draws[2]))
+})

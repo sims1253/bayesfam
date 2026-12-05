@@ -67,10 +67,12 @@ dgeneralized_gamma <- function(x, mu = 0, sigma = 1, Q, log = FALSE) {
   Q <- rep(Q, length.out = n)
 
   lpdf <- rep(NA_real_, n)
-  zero_q <- Q == 0
-  lpdf[zero_q] <- dlnorm(x[zero_q], mu[zero_q], sigma[zero_q], log = TRUE)
-  nonzero_q <- !zero_q
-  if (any(nonzero_q)) {
+  zero_q <- which(Q == 0)
+  if (length(zero_q) > 0L) {
+    lpdf[zero_q] <- dlnorm(x[zero_q], mu[zero_q], sigma[zero_q], log = TRUE)
+  }
+  nonzero_q <- which(Q != 0)
+  if (length(nonzero_q) > 0L) {
     qi <- 1 / (Q[nonzero_q]^2)
     qw <- Q[nonzero_q] * ((log(x[nonzero_q]) - mu[nonzero_q]) / sigma[nonzero_q])
     lpdf[nonzero_q] <- -log(sigma[nonzero_q] * x[nonzero_q]) +
@@ -99,7 +101,7 @@ rgeneralized_gamma <- function(n, mu = 0, sigma = 1, Q) {
   if (length(Q) == 1) {
     Q <- rep(Q, n)
   }
-  if (any(sigma <= 0)) {
+  if (isTRUE(any(sigma <= 0))) {
     stop(
       "The generalized gamma distribution is only defined for positive values
          of sigma!"
@@ -107,22 +109,28 @@ rgeneralized_gamma <- function(n, mu = 0, sigma = 1, Q) {
   }
 
   q0 <- Q == 0
-  out <- vector(mode = "numeric", length = n)
-  out[which(q0)] <- rlnorm(sum(q0), mu[which(q0)], sigma[which(q0)])
+  out <- rep(NA_real_, n)
+  q0_idx <- which(q0)
+  if (length(q0_idx) > 0L) {
+    out[q0_idx] <- rlnorm(length(q0_idx), mu[q0_idx], sigma[q0_idx])
+  }
 
-  out[which(!q0)] <- exp(
-    mu[which(!q0)] +
-      sigma[which(!q0)] *
-        (log(
-          Q[which(!q0)]^2 *
-            rgamma(
-              sum(!q0),
-              1 / Q[which(!q0)]^2,
-              1
-            )
-        ) /
-          Q[which(!q0)])
-  )
+  qnz_idx <- which(!q0)
+  if (length(qnz_idx) > 0L) {
+    out[qnz_idx] <- exp(
+      mu[qnz_idx] +
+        sigma[qnz_idx] *
+          (log(
+            Q[qnz_idx]^2 *
+              rgamma(
+                length(qnz_idx),
+                1 / Q[qnz_idx]^2,
+                1
+              )
+          ) /
+            Q[qnz_idx])
+    )
+  }
 
   # This sometimes results in zeroes, which we don't want, so we truncate at
   # machine precision
@@ -179,35 +187,82 @@ posterior_predict_generalized_gamma <- function(i, prep, ...) {
 #' @return Mean, with the dimensions of the recycled arguments.
 #' @noRd
 generalized_gamma_mean <- function(mu, sigma, Q) {
+  # Recycle preserving dim/dimnames without letting 0 * Inf turn Inf into NaN.
   zero <- 0 * mu + 0 * sigma + 0 * Q
+  zero[] <- 0
   mu <- mu + zero
   sigma <- sigma + zero
   Q <- Q + zero
   t <- sigma * Q
   k <- 1 / Q^2
   a <- sigma / Q
-  # log(E[Y]) - mu; the lognormal limit at Q = 0
-  d <- sigma^2 / 2
-  direct <- is.finite(k) & is.finite(a) & Q != 0 & t > -1 & (k < 10 | k + a < 10)
-  d[direct] <- lgamma(k[direct] + a[direct]) - lgamma(k[direct]) -
-    a[direct] * log(k[direct])
-  series <- is.finite(a) & Q != 0 & t > -1 & !direct
-  ts <- t[series]
-  g <- (log1p(ts) - ts) / ts^2
-  small <- abs(ts) < 0.2
-  # g(t) = sum_j (-1)^(j + 1) t^j / (j + 2)
-  g[small] <- 0
-  for (j in 24:0) {
-    g[small] <- g[small] * ts[small] + (-1)^(j + 1) / (j + 2)
+  # log(E[Y]) - mu
+  d <- zero
+  d[] <- NA_real_
+  q0 <- which(Q == 0)
+  if (length(q0) > 0L) {
+    # lognormal limit at Q = 0
+    d[q0] <- sigma[q0]^2 / 2
   }
-  stirling <- function(z) {
-    z2 <- 1 / z^2
-    (1 / 12 - z2 * (1 / 360 - z2 * (1 / 1260 - z2 * (1 / 1680 - z2 / 1188)))) / z
+  direct <- is.finite(k) & k > 0 & is.finite(a) & Q != 0 & t > -1 &
+    (k < 10 | k + a < 10)
+  if (any(direct)) {
+    d[direct] <- lgamma(k[direct] + a[direct]) - lgamma(k[direct]) -
+      a[direct] * log(k[direct])
   }
-  d[series] <- sigma[series]^2 * g + (a[series] - 0.5) * log1p(ts) +
-    stirling(k[series] + a[series]) - stirling(k[series])
+  # Q^2 overflowed to Inf (k == 0) while Q and sigma are finite and t > -1
+  tiny_k <- k == 0 & is.finite(Q) & is.finite(sigma) & t > -1
+  if (any(tiny_k)) {
+    ak <- a[tiny_k]
+    tk <- t[tiny_k]
+    logQ <- log(abs(Q[tiny_k]))
+    d[tiny_k] <- ifelse(
+      ak > 1e-12,
+      lgamma(ak) + 2 * (ak - 1) * logQ,
+      -log1p(tk) + 2 * ak * logQ
+    )
+  }
+  # Asymptotic Stirling expansion for k >= 10 (including k = Inf when Q^2
+  # underflows) and k * (1 + t) >= 10. Rewriting
+  #   sigma^2 * ((log1p(t) - t) / t^2) + a * log1p(t)
+  # as sigma^2 * h(t) with h(t) = ((1 + t) * log1p(t) - t) / t^2 avoids
+  # evaluating a = sigma / Q and stays accurate even when sigma / Q overflows.
+  series <- is.finite(t) & Q != 0 & t > -1 & !direct & !tiny_k
+  if (any(series)) {
+    ts <- t[series]
+    sig_s <- sigma[series]
+    ks <- k[series]
+    term <- numeric(length(ts))
+    small <- abs(ts) < 0.2
+    large <- ts > 1e150
+    mid <- !small & !large
+    if (any(small)) {
+      # h(t) = sum_{j>=0} (-1)^j t^j / ((j + 1) * (j + 2)), h(0) = 1/2
+      hs <- numeric(sum(small))
+      tss <- ts[small]
+      for (j in 24:0) {
+        hs <- hs * tss + (-1)^j / ((j + 1) * (j + 2))
+      }
+      term[small] <- sig_s[small]^2 * hs
+    }
+    if (any(mid)) {
+      tsm <- ts[mid]
+      term[mid] <- sig_s[mid]^2 * (((1 + tsm) * log1p(tsm) - tsm) / tsm^2)
+    }
+    if (any(large)) {
+      tsl <- ts[large]
+      term[large] <- (sig_s[large] / Q[series][large]) *
+        ((1 + 1 / tsl) * log1p(tsl) - 1)
+    }
+    stirling <- function(z) {
+      z2 <- 1 / z^2
+      (1 / 12 - z2 * (1 / 360 - z2 * (1 / 1260 - z2 * (1 / 1680 - z2 / 1188)))) / z
+    }
+    d[series] <- term - 0.5 * log1p(ts) +
+      stirling(ks * (1 + ts)) - stirling(ks)
+  }
   out <- exp(mu + d)
-  out[Q != 0 & t <= -1] <- Inf
+  out[which(Q != 0 & t <= -1)] <- Inf
   return(out)
 }
 

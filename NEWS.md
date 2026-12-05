@@ -26,11 +26,15 @@
   `rgamma_mean()` (`mu`, `a`), `dlognormal()` and `rlognormal()` (`sigma`),
   and `dweibull_median()` and `rweibull_median()` (`mu`, `k`) now reject a
   vector argument when any element breaks the parameter bound, instead of
-  letting vectors of length greater than one through.
-* `posterior_epred` for `generalized_gamma()` now falls back to the
-  lognormal mean when `sigma / Q` overflows for very small `Q` (with
-  `Q * sigma > -1`), instead of returning `Inf` or failing with a subscript
-  assignment error.
+  letting vectors of length greater than one through. `qlomax()` also
+  rejects `p > 1`, and `dgeneralized_gamma()`, `rgeneralized_gamma()`, and
+  `rsimplex()` propagate `NA` parameter entries cleanly instead of failing in
+  bound or subscript checks.
+* `posterior_epred` for `generalized_gamma()` now computes the asymptotic
+  series directly in terms of `Q * sigma` without evaluating `sigma / Q`
+  (avoiding overflow and cancellation for very small `Q`), handles large
+  finite `Q` where `Q^2` overflows, and preserves infinite inputs when
+  recycling before checking `Q * sigma <= -1`.
 * `dgompertz()`, `qgompertz()`, `rgompertz()` and the Gompertz Stan code use
   `expm1()`, so they stay accurate when `mu * beta` is small; before,
   `qgompertz(0.5, 1, 1e-16)` gave 0 instead of the median 1.

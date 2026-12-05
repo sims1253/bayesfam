@@ -133,11 +133,43 @@ test_that("the generalized gamma mean is Inf exactly where Q * sigma <= -1", {
   expect_true(is.finite(generalized_gamma_mean(0, 1.4285, -0.7)))
 })
 
-test_that("the generalized gamma mean falls back to the lognormal limit when sigma / Q overflows", {
+test_that("the generalized gamma mean stays accurate when sigma / Q or Q^2 overflows", {
   expect_equal(generalized_gamma_mean(0, 1, 1e-310), exp(0.5))
   expect_equal(generalized_gamma_mean(0, 1, -1e-310), exp(0.5))
   expect_equal(
     generalized_gamma_mean(0, 1, c(-1e-310, 1e-310, 0)),
     rep(exp(0.5), 3)
   )
+  # sigma / Q overflows while Q * sigma = -0.5 is far from 0 (true log mean ~ 6.37e306)
+  expect_identical(generalized_gamma_mean(-5.5e307, 1e154, -5e-155), Inf)
+  # Infinite inputs do not turn into NaN during recycling before Q * sigma <= -1
+  expect_identical(
+    generalized_gamma_mean(0, c(1, 1, Inf), c(-2, -Inf, -2)),
+    c(Inf, Inf, Inf)
+  )
+  # Large finite Q where Q^2 overflows (k == 0)
+  expect_equal(generalized_gamma_mean(0, 1, 1e155), 1e-155, tolerance = 1e-12)
+  expect_equal(generalized_gamma_mean(0, 1e155, 1e155), 1, tolerance = 1e-12)
+  expect_equal(generalized_gamma_mean(0, 0.5e-155, -1e155), 2, tolerance = 1e-12)
+  # NA entries propagate cleanly without subscript errors
+  res_na <- generalized_gamma_mean(0, 1, c(NA_real_, 0, -2))
+  expect_true(is.na(res_na[1]))
+  expect_equal(res_na[2], exp(0.5))
+  expect_identical(res_na[3], Inf)
+})
+
+test_that("dgeneralized_gamma and rgeneralized_gamma handle NA entries cleanly", {
+  d <- dgeneralized_gamma(1, Q = c(0, NA_real_))
+  expect_equal(d[1], dlnorm(1, 0, 1))
+  expect_true(is.na(d[2]))
+
+  r1 <- rgeneralized_gamma(2, sigma = c(1, NA_real_), Q = 0)
+  expect_length(r1, 2)
+  expect_true(is.finite(r1[1]))
+  expect_true(is.na(r1[2]))
+
+  r2 <- rgeneralized_gamma(2, sigma = 1, Q = c(0, NA_real_))
+  expect_length(r2, 2)
+  expect_true(is.finite(r2[1]))
+  expect_true(is.na(r2[2]))
 })
