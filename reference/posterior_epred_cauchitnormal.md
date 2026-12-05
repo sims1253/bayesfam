@@ -1,6 +1,6 @@
-# Posterior expected value prediction. Mean undefined for Cauchitnormal.
+# Posterior expected value prediction vignette for Cauchitnormal distribution.
 
-Posterior expected value prediction. Mean undefined for Cauchitnormal.
+The mean has no closed form, so it is computed by quadrature.
 
 ## Usage
 
@@ -16,4 +16,4 @@ posterior_epred_cauchitnormal(prep)
 
 ## Value
 
-Nothing
+Mean of Posterior

@@ -1,6 +1,6 @@
-# Posterior expected value prediction. Mean undefined for Cloglog-Normal
+# Posterior expected value prediction vignette for Cloglog-Normal distribution.
 
-Posterior expected value prediction. Mean undefined for Cloglog-Normal
+The mean has no closed form, so it is computed by quadrature.
 
 ## Usage
 
@@ -16,4 +16,4 @@ posterior_epred_cloglognormal(prep)
 
 ## Value
 
-Nothing
+Mean of Posterior

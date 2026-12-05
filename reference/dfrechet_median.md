@@ -5,7 +5,7 @@ Median parameterization of the Fréchet pdf.
 ## Usage
 
 ``` r
-dfrechet_median(x, mu, nu)
+dfrechet_median(x, mu, nu, log = FALSE)
 ```
 
 ## Arguments
@@ -21,6 +21,10 @@ dfrechet_median(x, mu, nu)
 - nu:
 
   Shape, nu \> 0
+
+- log:
+
+  Optional argument. If TRUE, returns log(pdf).
 
 ## Value
 

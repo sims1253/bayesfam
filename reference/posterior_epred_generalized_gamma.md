@@ -1,6 +1,6 @@
 # posterior_epred for the generalized gamma distribution
 
-posterior_epred for the generalized gamma distribution
+The mean does not exist for Q \<= -1 / sigma, those draws are `Inf`.
 
 ## Usage
 

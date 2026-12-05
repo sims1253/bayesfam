@@ -230,18 +230,18 @@ brm(
 - [`posterior_epred_betaprime()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_betaprime.md)
   : posterior_epred for the beta prime distribution
 - [`posterior_epred_cauchitnormal()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_cauchitnormal.md)
-  : Posterior expected value prediction. Mean undefined for
-  Cauchitnormal.
+  : Posterior expected value prediction vignette for Cauchitnormal
+  distribution.
 - [`posterior_epred_cloglognormal()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_cloglognormal.md)
-  : Posterior expected value prediction. Mean undefined for
-  Cloglog-Normal
+  : Posterior expected value prediction vignette for Cloglog-Normal
+  distribution.
 - [`posterior_epred_generalized_gamma()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_generalized_gamma.md)
   : posterior_epred for the generalized gamma distribution
 - [`posterior_epred_generalized_normal()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_generalized_normal.md)
   : posterior_epred for the generalized_normal distribution
 - [`posterior_epred_gompertz()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_gompertz.md)
   : Expectation-Predict vignette for the Gompertz distribution, with
-  Median parametrization. Not defined for the Gompertz family.
+  Median parametrization.
 - [`posterior_epred_gumbel_mean()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_gumbel_mean.md)
   : posterior_epred for the gumbel distribution
 - [`posterior_epred_inverse_burr()`](https://sims1253.github.io/bayesfam/reference/posterior_epred_inverse_burr.md)

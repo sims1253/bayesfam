@@ -1,7 +1,7 @@
-# Expectation-Predict vignette for the Gompertz distribution, with Median parametrization. Not defined for the Gompertz family.
+# Expectation-Predict vignette for the Gompertz distribution, with Median parametrization.
 
 Expectation-Predict vignette for the Gompertz distribution, with Median
-parametrization. Not defined for the Gompertz family.
+parametrization.
 
 ## Usage
 
@@ -17,4 +17,4 @@ posterior_epred_gompertz(prep)
 
 ## Value
 
-Nothing
+Mean of the posterior predictive distribution, draws x observations
